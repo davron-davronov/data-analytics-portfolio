@@ -1,0 +1,30 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Заказы и отгрузки</title>
+<style>
+body{margin:0;background:#eff3f4;color:#123047;font:16px/1.55 "Segoe UI",Arial}main,section{width:min(1050px,92%);margin:auto}header{background:#103047;color:white;padding:35px 0}h1{font-size:clamp(28px,4vw,43px);margin:5px 0}small{letter-spacing:2px;color:#7fe1ca}nav,#stats{display:flex;flex-wrap:wrap;gap:16px}article,nav{padding:20px;background:white;border-radius:14px;margin-top:18px}article{flex:1;min-width:155px;overflow:auto}select{font:inherit;color:inherit;padding:6px 10px;background:white;border:1px solid #bfd1d9;border-radius:7px}strong{display:block;font-size:29px}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px;text-align:right;border-bottom:1px solid #d8e3e6}td:first-child,th:first-child{text-align:left}td:nth-child(2){width:40%;min-width:120px}i{display:block;background:#087d76;height:13px;border-radius:3px}footer{padding:20px 0;color:#415e72}h2{margin:0 0 15px}
+</style><header><section><small>08　 /　 SUPERSTORE　 •　 2011–2014</small><h1>От заказа до отгрузки</h1>Календарные дни до отправки со склада. Дата получения покупателем неизвестна.</section></header>
+<main><nav><label>Год <select id="year"></select></label><label>Рынок <select id="market"></select></label><label>Способ отправки <select id="mode"></select></label></nav><div id="stats"></div>
+<article><h2>Когда отправляют заказы</h2><table><thead><tr><th>Дни</th><th>Доля от всех выбранных</th><th>Заказы</th><th>%</th></tr></thead><tbody id="rows"></tbody></table></article>
+<footer>Источник — Global_Superstore2.csv из AISchool. Каждая позиция относится к заказу по номеру, коду клиента и дате заказа. Количество заказов посчитано в SQL. В панель загружены только агрегаты.</footer></main>
+<script>
+const data=DATA_ROWS;
+const el=id=>document.getElementById(id);
+const fields=['year','market','mode'];
+const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2});
+function update(){
+ const counts=Array(8).fill(0);
+ for(const row of data){
+  if(fields.every(k=>!el(k).value || el(k).value===String(row[k]))) counts[row.days]+=row.orders;
+ }
+ const n=counts.reduce((a,b)=>a+b,0);
+ const days=counts.reduce((a,b,i)=>a+b*i,0);
+ const stats=[['Заказы',n],['Среднее дней',n?days/n:0],['В тот же день, шт.',counts[0]],['В тот же день, %',n?100*counts[0]/n:0]];
+ el('stats').innerHTML=n?stats.map(([k,v])=>'<article>'+k+'<strong>'+fmt(v)+'</strong></article>').join(''):'<article>Нет заказов</article>';
+ el('rows').innerHTML=n?counts.map((v,i)=>'<tr><td>'+i+'</td><td><i style="width:'+100*v/n+'%"></i></td><td>'+fmt(v)+'</td><td>'+fmt(100*v/n)+'</td></tr>').join(''):'';
+}
+for(const k of fields){
+ const options=[...new Set(data.map(row=>row[k]))].sort();
+ el(k).innerHTML='<option value="">Все</option>'+options.map(v=>'<option>'+v+'</option>').join('');
+ el(k).onchange=update;
+}
+update();
+</script></html>
